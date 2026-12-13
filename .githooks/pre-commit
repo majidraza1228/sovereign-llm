@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -e
+export PATH="$HOME/.nvm/versions/node/v22.23.2/bin:/usr/local/opt/python@3.11/bin:/usr/local/bin:/usr/bin:/bin"
+echo "pre-commit: secret scan"
+node scripts/factory/scan-secrets.mjs --staged
+echo "pre-commit: lint + typecheck + tests"
+make lint
+make typecheck
+make test

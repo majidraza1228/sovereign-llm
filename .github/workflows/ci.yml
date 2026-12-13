@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Set up Node (for secret scan)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Secret scan
+        run: node scripts/factory/scan-secrets.mjs
+
+      - name: Lint
+        run: make lint
+
+      - name: Typecheck
+        run: make typecheck
+
+      - name: Test + coverage
+        run: make test
+
+  spec-check:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require approved spec for src/ changes
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'src/**')
+          if [ -n "$changed" ]; then
+            spec=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'specs/TASK-*.md' | head -1)
+            if [ -z "$spec" ]; then
+              echo "src/ changed but no specs/TASK-*.md changed. Add or update the spec."
+              exit 1
+            fi
+            if ! grep -q "\*\*Verdict:\*\* APPROVE" "$spec"; then
+              echo "$spec does not contain '**Verdict:** APPROVE'. Get a reviewer approval first."
+              exit 1
+            fi
+          fi

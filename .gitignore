@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# Factory
+.factory/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Models and checkpoints (large binary files)
+checkpoints/
+*.bin
+*.safetensors
+*.gguf
+
+# Misc
+.DS_Store
+*.log

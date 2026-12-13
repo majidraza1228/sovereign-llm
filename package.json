@@ -1,0 +1,12 @@
+{
+  "name": "sovereign-llm-factory",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "factory:wt": "node scripts/factory/worktree.mjs",
+    "factory:trace": "node scripts/factory/trace-report.mjs",
+    "factory:parallel": "bash scripts/factory/parallel.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {}
+}
